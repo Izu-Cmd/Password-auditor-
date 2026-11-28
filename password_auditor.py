@@ -55,7 +55,7 @@ def audit(password: str) -> Report:
         "number": bool(re.search(r"[0-9]", password)),
         "symbol": bool(re.search(r"[^A-Za-z0-9]", password)),
         "not a common password": lower not in COMMON,
-        "no long repeated characters": not re.search(r"(.)\\1{2,}", password),
+        "no long repeated characters": not re.search(r"(.)\1{2,}", password),
         "no obvious sequence": not any(seq in lower for seq in SEQUENCES) and not any(seq[::-1] in lower for seq in SEQUENCES),
     }
     score = round(sum(checks.values()) / len(checks) * 100)
@@ -104,24 +104,24 @@ def main() -> int:
             report.breach_check = "completed via k-anonymity range API"
         except (urllib.error.URLError, TimeoutError, ValueError) as exc:
             report.breach_check = f"unavailable ({type(exc).__name__})"
-    print("\\nPASSWORD AUDIT REPORT")
+    print("\nPASSWORD AUDIT REPORT")
     print("=" * 42)
     print(f"Length:                 {report.length} characters")
     print(f"Strength score:         {report.score}/100")
     print(f"Rating:                 {report.rating}")
     print(f"Estimated entropy:      {report.estimated_entropy_bits} bits (rough estimate)")
-    print("\\nCHECKS")
+    print("\nCHECKS")
     for label, passed in report.checks.items(): print(f"  [{'PASS' if passed else 'FAIL'}] {label}")
-    print("\\nRECOMMENDATIONS")
+    print("\nRECOMMENDATIONS")
     for item in report.suggestions: print(f"  - {item}")
-    print("\\nBREACH CHECK")
+    print("\nBREACH CHECK")
     if report.breached_count is not None:
         print(f"  Matches found: {report.breached_count:,}")
         print("  Note: a breach match does not identify a specific account.")
     else: print(f"  {report.breach_check}")
-    print("\\nPRIVACY: The password is not printed, saved, or included in the JSON report.")
+    print("\nPRIVACY: The password is not printed, saved, or included in the JSON report.")
     if args.json_path:
-        Path(args.json_path).write_text(json.dumps(asdict(report), indent=2) + "\\n", encoding="utf-8")
+        Path(args.json_path).write_text(json.dumps(asdict(report), indent=2) + "\n", encoding="utf-8")
         print(f"JSON report saved to: {args.json_path}")
     return 0
 
